@@ -1,18 +1,14 @@
 # Project Sauron
 
-[![accuracy](https://github.com/TanKaizokuO/Project-Sauron/actions/workflows/accuracy.yml/badge.svg)](https://github.com/TanKaizokuO/Project-Sauron/actions/workflows/accuracy.yml)
+[![accuracy](https://github.com/TanKaizokuO/Project-Sauron-DPDP_Compliance_Auditor/actions/workflows/accuracy.yml/badge.svg)](https://github.com/TanKaizokuO/Project-Sauron-DPDP_Compliance_Auditor/actions/workflows/accuracy.yml)
 
 Project Sauron is a DPDP Compliance Auditor. The Auditor scans a Target Application and maps Personal Data mishandling to India's DPDP Act 2023 and DPDP Rules 2025. It produces a schema-valid JSON Report with a Personal Data Map and source-anchored Findings.
 
 ## Targets
 
-Three Indian Target Applications come first, all Secondary Targets:
+The Reference Target is [OWASP Juice Shop](https://github.com/juice-shop/juice-shop), an application that is insecure on purpose, unmodified at `c9f99228`. It is the benchmark for accuracy: `dpdp-audit accuracy` scores its Findings against the ground truth in [`accuracy/juice-shop.json`](accuracy/juice-shop.json).
 
-- [TrackMyRupee](docs/targets/trackmyrupee.md): Consent Assessment. In one local Live Probe run, seven assertions were Not Confirmed and one browser assertion was Inconclusive. The Replay Mode Report shows these outcomes beside the static criteria; the committed deliverable Report is static.
-- [ai-kyc-platform](docs/targets/ai-kyc-platform.md): Government Identifiers, masked in every Report format.
-- [singharya E-KYC](docs/targets/singharya-e-kyc.md): the Report has no Findings. This is the honest outcome of the existing Rules on this pin, not a claim that the code is compliant.
-
-Juice Shop, the Reference Target at `c9f99228`, follows as the benchmark for accuracy: `dpdp-audit accuracy` scores its Findings against the ground truth in [`accuracy/juice-shop.json`](accuracy/juice-shop.json). Clones and pins are under [Set-up](#set-up).
+Three open-source Indian applications are Secondary Targets. They cover what Juice Shop does not have: consent, withdrawal and erasure code, and Government Identifiers. Their pins, clone commands and Reports are in [docs/targets/README.md](docs/targets/README.md). Their Findings come from an automated scan of public code at one commit. They are not a legal opinion, and they say nothing about later versions.
 
 ## Installation
 
@@ -25,7 +21,7 @@ uv venv && uv pip install -e '.[dev]'
 ## Scan
 
 ```sh
-.venv/bin/dpdp-audit scan targets/trackmyrupee --format json
+.venv/bin/dpdp-audit scan targets/juice-shop --format json
 .venv/bin/dpdp-audit scan https://github.com/juice-shop/juice-shop --commit c9f99228d9d56afb5f5ca7925376292f7fa44b13 --out reports/juice-shop/report.json
 ```
 
@@ -126,7 +122,7 @@ See the [Target Application decision](docs/adr/0001-target-applications.md) and 
 | Deliverable | Where |
 |---|---|
 | Scanner and its source | [`auditor/`](auditor/) with Rules in [`auditor/rules/`](auditor/rules/) and [`rules/semgrep/`](rules/semgrep/) |
-| Secondary Target Reports (TrackMyRupee, ai-kyc-platform, singharya E-KYC) | [`reports/trackmyrupee/report.md`](reports/trackmyrupee/report.md), [`reports/ai-kyc-platform/report.md`](reports/ai-kyc-platform/report.md), [`reports/singharya-e-kyc/report.md`](reports/singharya-e-kyc/report.md); json, html and pdf beside each |
+| Secondary Target Reports (three open-source Indian applications) | [docs/targets/README.md](docs/targets/README.md) |
 | Reference Target Report (unmodified Juice Shop at `c9f99228`) | [`reports/juice-shop/report.md`](reports/juice-shop/report.md), [json](reports/juice-shop/report.json), [html](reports/juice-shop/report.html), [pdf](reports/juice-shop/report.pdf) |
 | Rules List | [`RULES.md`](RULES.md) (regenerate with `dpdp-audit rules list`) |
 
@@ -141,23 +137,14 @@ uv venv && uv pip install -e '.[dev]'
 npm --prefix dashboard/frontend ci && npm --prefix dashboard/frontend run build   # dashboard UI
 ```
 
-Scanning needs no network once the clones exist; the ignored `targets/` directory holds them. Clone and pin each Target Application:
+Scanning needs no network once the clones exist; the ignored `targets/` directory holds them. Clone and pin the Reference Target as below, and the Secondary Targets as in [docs/targets/README.md](docs/targets/README.md):
 
 | Target Application | Clone | Pinned revision |
 |---|---|---|
-| TrackMyRupee | `https://github.com/OmkarPathak/TrackMyRupee` → `targets/trackmyrupee` | `47990e4f19d7debea70c5d56bab77e3c3f051546` |
-| ai-kyc-platform | `https://github.com/JhashankKumar/ai-kyc-platform` → `targets/ai-kyc-platform` | `70a821487c193be445810d836dd9b9b9ae22eb18` |
-| singharya E-KYC | `https://github.com/singharya-btech/ML-Based-E-KYC-Fraud-Detection-System` → `targets/singharya-e-kyc` | `e6e78d53edd30fd5be88dcd82d5afc1a2010d025` |
 | Juice Shop (Reference) | `https://github.com/juice-shop/juice-shop` → `targets/juice-shop` | `c9f99228d9d56afb5f5ca7925376292f7fa44b13` |
 | Juice Shop fork PR head | `https://github.com/TanKaizokuO/juice-shop` (branch `dpdp-fix-patches`) → `targets/juice-shop-fork` | `2a66c603ea543aea6ab642c472431a27846b9e63` |
 
 ```sh
-git clone https://github.com/OmkarPathak/TrackMyRupee.git targets/trackmyrupee
-git -C targets/trackmyrupee checkout 47990e4f19d7debea70c5d56bab77e3c3f051546
-git clone https://github.com/JhashankKumar/ai-kyc-platform targets/ai-kyc-platform
-git -C targets/ai-kyc-platform checkout 70a821487c193be445810d836dd9b9b9ae22eb18
-git clone https://github.com/singharya-btech/ML-Based-E-KYC-Fraud-Detection-System.git targets/singharya-e-kyc
-git -C targets/singharya-e-kyc checkout e6e78d53edd30fd5be88dcd82d5afc1a2010d025
 git clone https://github.com/juice-shop/juice-shop.git targets/juice-shop
 git -C targets/juice-shop checkout c9f99228d9d56afb5f5ca7925376292f7fa44b13
 DPDP_LLM_PROVIDER=ollama OLLAMA_HOST=http://127.0.0.1:1 .venv/bin/dpdp-audit scan targets/juice-shop --format json   # writes reports/juice-shop/report.{json,md,html,pdf}
@@ -179,7 +166,7 @@ Re-record a Target Application from its pinned revision with a warm `.dpdp-cache
 DPDP_LLM_PROVIDER=omp DPDP_LLM_MODEL=anthropic/claude-opus-5-5 .venv/bin/python -m dashboard.backend.replay record targets/<name>
 ```
 
-Recording runs the normal provider readiness check. For the published recordings, `omp` was forced offline, so only cached verdicts were used. The Juice Shop bundle has 53 Findings, the same as the [published Report](reports/juice-shop/report.json); four carry forward Live Probe outcomes from the pinned image. The TrackMyRupee bundle carries forward Live Probe outcomes on its Consent Assessment criteria. Both committed Reports exclude the overlays; the manifest identifies the historical outcomes.
+Recording runs the normal provider readiness check. For the published recordings, `omp` was forced offline, so only cached verdicts were used. The Juice Shop bundle has 53 Findings, the same as the [published Report](reports/juice-shop/report.json); four carry forward Live Probe outcomes from the pinned image. One Secondary Target bundle carries forward Live Probe outcomes on its Consent Assessment criteria. Both committed Reports exclude the overlays; the manifest identifies the historical outcomes.
 
 ### Check the package
 

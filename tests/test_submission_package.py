@@ -225,10 +225,17 @@ def local_links(text: str) -> list[str]:
 def test_manifest_readme_deliverable_links_resolve_in_a_fresh_checkout():
     links = local_links(README)
     required = ["auditor/", "reports/juice-shop/report.md", "RULES.md", "docs/live-probes.md",
-                "docs/fix-patches.md", "demo/script.md", "docs/plan.md", "CONTEXT.md",
-                "docs/targets/ai-kyc-platform.md", "docs/targets/trackmyrupee.md", "docs/targets/singharya-e-kyc.md"]
+                "docs/fix-patches.md", "demo/script.md", "docs/plan.md", "CONTEXT.md", "docs/targets/README.md"]
     for rel in required:
         assert rel in links, f"README does not link {rel}"
+    # the Secondary Targets are listed in docs/targets/README.md; its links are held to the same checks
+    index = ROOT / "docs" / "targets" / "README.md"
+    target_links = [(index.parent / rel).resolve().relative_to(ROOT).as_posix()
+                    for rel in local_links(index.read_text(encoding="utf-8"))]
+    for name in ("ai-kyc-platform", "trackmyrupee", "singharya-e-kyc"):
+        for rel in (f"docs/targets/{name}.md", f"reports/{name}/report.md"):
+            assert rel in target_links, f"docs/targets/README.md does not link {rel}"
+    links += target_links
     for rel in links:
         assert (ROOT / rel).exists(), f"README link {rel} does not resolve"
     # a path ignored by git would be absent from a fresh clone
@@ -400,7 +407,7 @@ def leaks(text: str) -> list[str]:
 def package_texts() -> dict[str, str]:
     paths = [p for p in RECORDINGS.rglob("*") if p.suffix in TEXT_SUFFIXES]
     paths += [p for p in (ROOT / "reports").glob("*/report.*") if p.suffix in TEXT_SUFFIXES and "dashboard" not in p.parts]
-    paths += [ROOT / "demo" / "script.md", ROOT / "README.md"]
+    paths += [ROOT / "demo" / "script.md", ROOT / "README.md", ROOT / "docs" / "targets" / "README.md"]
     paths += [p for p in (ROOT / "demo").glob("*") if p.is_file() and p.suffix in {".json", ".md", ".txt"}]
     return {str(p.relative_to(ROOT)): p.read_text(encoding="utf-8") for p in sorted(set(paths))}
 
