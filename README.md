@@ -93,7 +93,7 @@ Every scan probes its configured LLM provider. If unavailable, cache-only mode r
 
 **Dataset.** [`training/data/`](training/data/) holds classification and triage examples built from 20 pinned public repositories ([`training/sources.yaml`](training/sources.yaml)); the four Report Targets appear only in the held-out evaluation inputs. Prompts are the Auditor's own masked prompts. Labels come from the Auditor's deterministic classification and Labelled Corpus verdicts where they exist, and from Opus 5.5 elsewhere; an Opus answer is kept only when it is valid JSON and every citation is among the Provisions sent. Classification has 942 training and 106 validation rows, triage 248 and 1, with no repository in both splits; `training/leakage.py` checks the split against the held-out inputs. Re-running `mask_for_egress` over every row changes no Evidence, context or answer text. Method, class counts and exclusions: [`training/DATASET.md`](training/DATASET.md).
 
-**Local fine-tune.** On an RTX A4000 we trained a QLoRA adapter (rank 16, learning rate 2e-4, 4,096-token rows, 2 epochs) on `unsloth/Qwen3-8B-bnb-4bit` over the 1,190 training rows: 34 minutes, 8.6 GB peak reserved memory, validation loss 0.292 → 0.235. The merged model was quantised to Q5_K_M and served through Ollama as `dpdp-auditor:ft-20261123-2033`; it returned valid answers on a classification and a triage smoke prompt. It was not scored on the held-out set, and the Auditor does not use it. Scripts and the run record: [`training/`](training/README.md), [`training/runs/ft-20261123-2033.json`](training/runs/ft-20261123-2033.json).
+**Local fine-tune.** On an RTX A4000, a QLoRA adapter was trained (rank 16, learning rate 2e-4, 4,096-token rows, 2 epochs) on `unsloth/Qwen3-8B-bnb-4bit` over the 1,190 training rows: 34 minutes, 8.6 GB peak reserved memory, validation loss 0.292 → 0.235. The merged model was quantised to Q5_K_M and served through Ollama as `dpdp-auditor:ft-20261123-2033`; it returned valid answers on a classification and a triage smoke prompt. It was not scored on the held-out set, and the Auditor does not use it. Scripts and the run record: [`training/`](training/README.md), [`training/runs/ft-20261123-2033.json`](training/runs/ft-20261123-2033.json).
 
 **Model comparison.** `dpdp-audit llm-eval` scores models on the held-out Report Target set in [`accuracy/llm-eval/`](accuracy/llm-eval/README.md) (136 classification rows, of which 104 have a Data Category, and 52 Juice Shop triage labels), using the production prompts and validity checks; an invalid answer counts as wrong. `--role-model classification=PROVIDER:MODEL` and `--role-model triage=PROVIDER:MODEL` choose each role's model (default `--default omp:anthropic/claude-opus-5-5`), and every metric carries a 95% percentile bootstrap interval (1,000 resamples, seed 0).
 
@@ -173,3 +173,7 @@ Recording runs the normal provider readiness check. For the published recordings
 ```sh
 .venv/bin/python -m pytest -q tests/test_submission_package.py        # -k manifest | replay | masking
 ```
+
+## Credits
+
+Created by **Tanishq Bhattacharjee** ([@TanKaizokuO](https://github.com/TanKaizokuO)), the primary contributor, with help from teammates Kush and Shyans.
