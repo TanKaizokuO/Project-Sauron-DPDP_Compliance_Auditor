@@ -176,4 +176,4 @@ Recording runs the normal provider readiness check. For the published recordings
 
 ## Credits
 
-Created by **Tanishq Bhattacharjee** ([@TanKaizokuO](https://github.com/TanKaizokuO)), the primary contributor, with help from teammates Kush and Shyans.
+Created by **Tanishq Bhattacharjee** ([@TanKaizokuO](https://github.com/TanKaizokuO)), the primary contributor, with help from teammates Kush and Shreyansh.
